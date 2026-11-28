@@ -1323,7 +1323,7 @@
         <div class="space-y-4 animate-fade-in">
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
             <h2 class="text-lg font-extrabold text-slate-800">📝 ${escapeHtml(state.playerName)}的五題答題回顧</h2>
-            <p class="text-xs text-slate-500 mt-1">回顧你實際遇到的問題、當時選擇的回應，以及全部三個答案。</p>
+            <p class="text-xs text-slate-500 mt-1">回顧你遇到的問題，並直接在完整選項中查看自己的回答與最佳解答。</p>
           </div>
 
           ${state.answerHistory.map(record => {
@@ -1334,7 +1334,6 @@
         const questionText = personalize(record.scenario === 'A'
           ? cp.question[state.manager]
           : `「${cp.transition[state.manager]}」`);
-        const chosen = options[record.optionIndex];
         const bestScore = Math.max(...options.map(opt => opt.r));
         const optionOrder = state.answerOrders[record.checkpointIndex];
 
@@ -1349,19 +1348,30 @@
                   <p class="font-bold text-xs text-slate-700 mb-2">${mgr.avatar} ${mgr.name}：</p>
                   <p class="text-xs text-slate-700 leading-relaxed">${questionText}</p>
                 </div>
-                <div class="bg-sky-50 border border-sky-200 rounded-xl p-3">
-                  <p class="font-bold text-xs text-sky-800 mb-2">你的實際回答：</p>
-                  <p class="text-xs text-slate-800 leading-relaxed">${personalize(chosen.text)}</p>
-                </div>
                 <div class="border-t border-slate-200 pt-3">
                   <h4 class="text-xs font-bold text-slate-700 mb-3">完整回答選項</h4>
                   <div class="space-y-2">
-                    ${optionOrder.map((originalIndex, optionIndex) => `
-                      <div class="rounded-xl border p-3 ${options[originalIndex].r === bestScore ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-slate-200'}">
-                        ${options[originalIndex].r === bestScore ? '<div class="text-xs font-extrabold text-emerald-700 mb-2">✅ 最佳解答</div>' : ''}
-                        <p class="text-xs text-slate-700 leading-relaxed">${['A.', 'B.', 'C.'][optionIndex]} ${personalize(options[originalIndex].text)}</p>
-                      </div>
-                    `).join('')}
+                    ${optionOrder.map((originalIndex, optionIndex) => {
+          // 依「實際選擇的原始索引」標示答案，避免選項隨機排序後標錯。
+          const isBest = options[originalIndex].r === bestScore;
+          const isChosen = originalIndex === record.optionIndex;
+          const isWrongChoice = isChosen && !isBest;
+          const cardColor = isBest
+            ? 'bg-emerald-50 border-emerald-300'
+            : isWrongChoice
+              ? 'bg-rose-50 border-rose-300'
+              : 'bg-white border-slate-200';
+          const statusText = isBest
+            ? (isChosen ? '✅ 回答正確' : '✅ 最佳解答')
+            : isWrongChoice ? '❌ 回答錯誤' : '';
+          const statusColor = isBest ? 'text-emerald-700' : 'text-rose-700';
+          return `
+                        <div class="rounded-xl border p-3 ${cardColor}">
+                          ${statusText ? `<div class="text-xs font-extrabold ${statusColor} mb-2">${statusText}</div>` : ''}
+                          <p class="text-xs text-slate-700 leading-relaxed">${['A.', 'B.', 'C.'][optionIndex]} ${personalize(options[originalIndex].text)}</p>
+                        </div>
+                      `;
+        }).join('')}
                   </div>
                 </div>
               </section>
