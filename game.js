@@ -986,6 +986,12 @@
     drawer.classList.remove('hidden');
   }
 
+  // 能力診斷顯示用：採用小組約定基準 C=84、P=80、F=95，換算為百分制。
+  // 只影響結果頁呈現；原始計分、結局判斷與研究資料上傳維持不變。
+  function normalizeAbilityScore(rawScore, maxScore) {
+    return Math.min(100, Math.max(0, Math.round(rawScore / maxScore * 100)));
+  }
+
   function getRatingLabel(score) {
     if (score >= 90) return { label: '優秀', color: 'text-emerald-600 bg-emerald-50 border-emerald-200' };
     if (score >= 75) return { label: '良好', color: 'text-sky-600 bg-sky-50 border-sky-200' };
@@ -1363,7 +1369,7 @@
               : 'bg-white border-slate-200';
           const statusText = isBest
             ? (isChosen ? '✅ 回答正確' : '✅ 最佳解答')
-            : isWrongChoice ? '❌ 回答錯誤' : '';
+            : isWrongChoice ? '❌ 你的答案（回答錯誤）' : '';
           const statusColor = isBest ? 'text-emerald-700' : 'text-rose-700';
           return `
                         <div class="rounded-xl border p-3 ${cardColor}">
@@ -1436,9 +1442,9 @@
 
       const mgr = GAME_DATA.managers[state.manager];
       const dims = [
-        { name: '提案完整度', score: cScore },
-        { name: '主動積極度', score: pScore },
-        { name: '執行可行性', score: fScore }
+        { name: '提案完整度', score: normalizeAbilityScore(cScore, 84) },
+        { name: '主動積極度', score: normalizeAbilityScore(pScore, 80) },
+        { name: '執行可行性', score: normalizeAbilityScore(fScore, 95) }
       ];
 
       main.innerHTML = `
@@ -1468,7 +1474,7 @@
 
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-sm text-slate-800">📊 提案籌備三維度診斷</h3>
+              <h3 class="font-bold text-sm text-slate-800">📊 提案籌備三維度診斷（百分制）</h3>
               ${!hasAllCore ? '<span class="text-[10px] bg-rose-100 text-rose-700 font-bold px-2 py-0.5 rounded-full">⚠ 基本提案未完成</span>' : ''}
             </div>
             <div class="space-y-3">
@@ -1503,7 +1509,7 @@
 
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
             <button onclick="showAnswerReview()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-extrabold py-3.5 rounded-xl shadow transition">
-              來看看你答得怎麼樣🤨
+              來看看你答得怎麼樣🤨?!
             </button>
           </div>
         </div>
