@@ -281,7 +281,7 @@
 
   // ===== 匿名研究資料紀錄（不傳送姓名或照片）=====
   const RESEARCH_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxhatsCHIEwFsWtimIMUvStZD3yZaYijUWgiffgXwhphFTAbyrhE29BPycmL5YW15tqAw/exec';
-  const RESEARCH_VERSION = 'v2.1';
+  const RESEARCH_VERSION = 'v2.2';
   const RESEARCH_PLAYER_KEY = 'minipods_research_player_v1';
 
   function makeResearchId() {
@@ -319,6 +319,13 @@
       scores.p += task.scores.p;
       scores.f += task.scores.f;
     });
+    // 保留原始分數計算遊戲結局
+    const originalEndingType = getEndingType(scores.c, scores.r);
+
+    // 將 C、P、F 換算為百分制，供 Google Sheets 紀錄
+    scores.c = normalizeAbilityScore(scores.c, 84);
+    scores.p = normalizeAbilityScore(scores.p, 80);
+    scores.f = normalizeAbilityScore(scores.f, 90);
     return {
       consent: true,
       player_id: getResearchPlayerId(),
@@ -343,7 +350,7 @@
         };
       }),
       scores,
-      ending_type: getEndingType(scores.c, scores.r),
+      ending_type: originalEndingType,
       game_version: RESEARCH_VERSION
     };
   }
@@ -1444,7 +1451,7 @@
       const dims = [
         { name: '提案完整度', score: normalizeAbilityScore(cScore, 84) },
         { name: '主動積極度', score: normalizeAbilityScore(pScore, 80) },
-        { name: '執行可行性', score: normalizeAbilityScore(fScore, 95) }
+        { name: '執行可行性', score: normalizeAbilityScore(fScore, 90) }
       ];
 
       main.innerHTML = `
@@ -1469,7 +1476,7 @@
             <div class="text-xs font-bold leading-relaxed text-slate-800 bg-white/70 p-2.5 rounded-xl mt-2">
               ${ending.systemVerdict}
             </div>
-            ${state.demoMode ? `<div class="mt-2 text-[11px] font-bold">【Demo 數據】原始 C：${cScore} 分（最高可達 84）｜R：${state.rScore}/10｜結局：${ENDING_LABELS[endingType]}｜核心全滿：${hasAllCore ? '是' : '否'}</div>` : ''}
+            ${state.demoMode ? `<div class="mt-2 text-[11px] font-bold">【Demo 數據】原始 C：${cScore}/84 分｜標準化 C：${normalizeAbilityScore(cScore, 84)}/100 分｜R：${state.rScore}/10｜結局：${ENDING_LABELS[endingType]}｜核心全滿：${hasAllCore ? '是' : '否'}</div>` : ''}
           </div>
 
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
