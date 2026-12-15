@@ -1476,7 +1476,7 @@
             <div class="text-xs font-bold leading-relaxed text-slate-800 bg-white/70 p-2.5 rounded-xl mt-2">
               ${ending.systemVerdict}
             </div>
-            ${state.demoMode ? `<div class="mt-2 text-[11px] font-bold">【Demo 數據】原始 C：${cScore}/84 分｜標準化 C：${normalizeAbilityScore(cScore, 84)}/100 分｜R：${state.rScore}/10｜結局：${ENDING_LABELS[endingType]}｜核心全滿：${hasAllCore ? '是' : '否'}</div>` : ''}
+            ${state.demoMode ? `<div class="mt-2 text-[11px] font-bold">【Demo 數據】C：${normalizeAbilityScore(cScore, 84)}/100 分｜R：${state.rScore}/10｜結局：${ENDING_LABELS[endingType]}｜核心全滿：${hasAllCore ? '是' : '否'}</div>` : ''}
           </div>
 
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
